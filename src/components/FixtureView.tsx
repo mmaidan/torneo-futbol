@@ -36,7 +36,15 @@ export const FixtureView: React.FC<FixtureViewProps> = ({
   const [cruceTime, setCruceTime] = useState<string>('20:00');
   const [crucePitch, setCrucePitch] = useState<string>('Cancha 1');
 
-  const currentMatches = tournament.matches.filter((m) => m.round === selectedRound);
+  // Los partidos de la fecha van ordenados por día y hora de inicio, automáticamente.
+  // Los que todavía no tienen día ni hora quedan al final, en el orden en que se cargaron.
+  const startKey = (m: { date?: string; time?: string }) =>
+    `${m.date || (m.time ? '0000-00-00' : '9999-99-99')} ${m.time || '99:99'}`;
+  const currentMatches = tournament.matches
+    .filter((m) => m.round === selectedRound)
+    .map((m, idx) => ({ m, idx }))
+    .sort((a, b) => startKey(a.m).localeCompare(startKey(b.m)) || a.idx - b.idx)
+    .map(({ m }) => m);
 
   const handleShareRound = () => {
     const text = generateWhatsAppRoundFixtureText(tournament, selectedRound);
